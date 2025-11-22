@@ -1,0 +1,73 @@
+@startuml
+
+!define TABLE(name,desc) class name as desc << (T,#FFAAAA) >>
+hide methods
+hide stereotypes
+
+TABLE(Users, "Users") {
+    user_id : SERIAL <<PK>>
+    name : VARCHAR(100)
+    email : VARCHAR(100) UNIQUE
+    password_hash : VARCHAR(255)
+    currency : VARCHAR(10)
+    created_at : TIMESTAMP
+}
+
+TABLE(Accounts, "Accounts") {
+    account_id : SERIAL <<PK>>
+    user_id : INT <<FK>>
+    name : VARCHAR(100)
+    balance : DECIMAL(12,2)
+    account_type : VARCHAR(50)
+    created_at : TIMESTAMP
+}
+
+TABLE(Categories, "Categories") {
+    category_id : SERIAL <<PK>>
+    user_id : INT <<FK>>
+    name : VARCHAR(100)
+    type : VARCHAR(10)
+}
+
+TABLE(Transactions, "Transactions") {
+    transaction_id : SERIAL <<PK>>
+    account_id : INT <<FK>>
+    category_id : INT <<FK>>
+    amount : DECIMAL(12,2)
+    date : TIMESTAMP
+    description : TEXT
+}
+
+TABLE(Goals, "Goals") {
+    goal_id : SERIAL <<PK>>
+    user_id : INT <<FK>>
+    name : VARCHAR(100)
+    target_amount : DECIMAL(12,2)
+    current_amount : DECIMAL(12,2)
+    deadline : DATE
+}
+
+TABLE(Budgets, "Budgets") {
+    budget_id : SERIAL <<PK>>
+    user_id : INT <<FK>>
+    category_id : INT <<FK>>
+    limit_amount : DECIMAL(12,2)
+    period_start : DATE
+    period_end : DATE
+}
+
+' ────────────────────────────────
+'  Relations
+' ────────────────────────────────
+
+Users "1" -- "many" Accounts : user_id
+Users "1" -- "many" Categories : user_id
+Users "1" -- "many" Goals : user_id
+Users "1" -- "many" Budgets : user_id
+
+Accounts "1" -- "many" Transactions : account_id
+
+Categories "1" -- "many" Transactions : category_id
+Categories "1" -- "many" Budgets : category_id
+
+@enduml
