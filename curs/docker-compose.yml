@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15
+    container_name: airline_db
+    environment:
+      POSTGRES_DB: airline_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+      - ./02_indexes.sql:/docker-entrypoint-initdb.d/02_indexes.sql
+      - ./03_views.sql:/docker-entrypoint-initdb.d/03_views.sql
+      - ./04_functions.sql:/docker-entrypoint-initdb.d/04_functions.sql
+      - ./05_triggers.sql:/docker-entrypoint-initdb.d/05_triggers.sql
+      - ./06_audit.sql:/docker-entrypoint-initdb.d/06_audit.sql
+      - ./07_batch_load.sql:/docker-entrypoint-initdb.d/07_batch_load.sql
+      - ./09_test_data.sql:/docker-entrypoint-initdb.d/09_test_data.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: airline_api
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: airline_db
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
