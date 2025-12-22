@@ -1,11 +1,3 @@
--- ============================================
--- Лабораторная работа №4: Индексы
--- Часть 1: Создание и тестирование индексов
--- ============================================
-
--- ============================================
--- 1.1 Поиск по диапазону значений (B-tree индекс)
--- ============================================
 
 -- Запрос БЕЗ индекса: поиск рейсов в диапазоне дат
 EXPLAIN ANALYZE
@@ -16,15 +8,14 @@ WHERE scheduled_departure BETWEEN '2025-01-01' AND '2025-03-31';
 -- Создание B-tree индекса для поиска по диапазону дат
 CREATE INDEX idx_flights_scheduled_departure ON flights(scheduled_departure);
 
--- Запрос ПОСЛЕ создания индекса
+
 EXPLAIN ANALYZE
 SELECT flight_id, flight_number, scheduled_departure, status, base_price
 FROM flights
 WHERE scheduled_departure BETWEEN '2025-01-01' AND '2025-03-31';
 
--- ============================================
+
 -- 1.2 Поиск по диапазону цен
--- ============================================
 
 -- Запрос БЕЗ индекса
 EXPLAIN ANALYZE
@@ -41,9 +32,8 @@ SELECT ticket_id, ticket_number, price, class
 FROM tickets
 WHERE price BETWEEN 5000 AND 15000;
 
--- ============================================
+
 -- 1.3 Фильтрация и сортировка по текстовым полям
--- ============================================
 
 -- Запрос БЕЗ индекса: поиск сотрудников по должности с сортировкой
 EXPLAIN ANALYZE
@@ -63,9 +53,8 @@ WHERE position = 'pilot'
 ORDER BY last_name;
 
 
--- ============================================
+
 -- 1.4 Поиск по подстроке с LIKE (pg_trgm)
--- ============================================
 
 -- Включение расширения для триграммных индексов
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
@@ -85,9 +74,7 @@ SELECT passenger_id, first_name, last_name, email
 FROM passengers
 WHERE last_name LIKE '%иванов%';
 
--- ============================================
 -- 1.5 Поиск по подстроке в названии аэропорта
--- ============================================
 
 -- Запрос БЕЗ индекса
 EXPLAIN ANALYZE
@@ -104,9 +91,8 @@ SELECT airport_id, airport_code, airport_name, city
 FROM airports
 WHERE airport_name ILIKE '%международный%';
 
--- ============================================
+
 -- 1.6 Индекс для статусов (частичный индекс)
--- ============================================
 
 -- Запрос БЕЗ индекса: поиск активных рейсов
 EXPLAIN ANALYZE
@@ -124,9 +110,8 @@ SELECT flight_id, flight_number, status, scheduled_departure
 FROM flights
 WHERE status IN ('scheduled', 'boarding', 'delayed');
 
--- ============================================
+
 -- 1.7 Индекс для внешних ключей (ускорение JOIN)
--- ============================================
 
 -- Запрос БЕЗ индекса
 EXPLAIN ANALYZE
@@ -146,9 +131,7 @@ FROM tickets t
 JOIN bookings b ON t.booking_id = b.booking_id
 WHERE b.payment_status = 'paid';
 
--- ============================================
 -- 1.8 Составной индекс для сложных условий
--- ============================================
 
 -- Запрос БЕЗ индекса
 EXPLAIN ANALYZE
