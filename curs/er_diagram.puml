@@ -1,0 +1,244 @@
+@startuml ER_Diagram_Airline
+
+!define TABLE(name) entity name << (T,#FFAAAA) >>
+!define PK(x) <b><u>x</u></b>
+!define FK(x) <i>x</i>
+
+skinparam linetype ortho
+skinparam entity {
+    BackgroundColor #FEFECE
+    BorderColor #A80036
+}
+
+' ==========================================
+' Справочные таблицы
+' ==========================================
+
+TABLE(airports) {
+    PK(airport_id) : SERIAL
+    --
+    airport_code : CHAR(3) <<UNIQUE>>
+    airport_name : VARCHAR(100)
+    city : VARCHAR(50)
+    country : VARCHAR(50)
+    timezone : VARCHAR(50)
+    latitude : DECIMAL(9,6)
+    longitude : DECIMAL(9,6)
+    is_active : BOOLEAN
+    created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+}
+
+TABLE(aircrafts) {
+    PK(aircraft_id) : SERIAL
+    --
+    registration_number : VARCHAR(10) <<UNIQUE>>
+    model : VARCHAR(50)
+    manufacturer : VARCHAR(50)
+    year_manufactured : INTEGER
+    total_seats : INTEGER
+    business_seats : INTEGER
+    economy_seats : INTEGER
+    range_km : INTEGER
+    status : VARCHAR(20)
+    created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+}
+
+TABLE(employees) {
+    PK(employee_id) : SERIAL
+    --
+    employee_number : VARCHAR(10) <<UNIQUE>>
+    first_name : VARCHAR(50)
+    last_name : VARCHAR(50)
+    position : VARCHAR(50)
+    department : VARCHAR(50)
+    hire_date : DATE
+    birth_date : DATE
+    email : VARCHAR(100) <<UNIQUE>>
+    phone : VARCHAR(20)
+    salary : DECIMAL(10,2)
+    is_active : BOOLEAN
+    created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+}
+
+TABLE(passengers) {
+    PK(passenger_id) : SERIAL
+    --
+    first_name : VARCHAR(50)
+    last_name : VARCHAR(50)
+    passport_number : VARCHAR(20) <<UNIQUE>>
+    passport_expires : DATE
+    nationality : VARCHAR(50)
+    birth_date : DATE
+    gender : CHAR(1)
+    email : VARCHAR(100)
+    phone : VARCHAR(20)
+    bonus_miles : INTEGER
+    loyalty_status : VARCHAR(20)
+    created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+}
+
+TABLE(services) {
+    PK(service_id) : SERIAL
+    --
+    service_code : VARCHAR(10) <<UNIQUE>>
+    service_name : VARCHAR(100)
+    description : TEXT
+    category : VARCHAR(30)
+    price : DECIMAL(10,2)
+    is_active : BOOLEAN
+    created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+}
+
+' ==========================================
+' Транзакционные таблицы
+' ==========================================
+
+TABLE(flights) {
+    PK(flight_id) : SERIAL
+    --
+    flight_number : VARCHAR(10)
+    FK(aircraft_id) : INTEGER
+    FK(departure_airport_id) : INTEGER
+    FK(arrival_airport_id) : INTEGER
+    scheduled_departure : TIMESTAMP
+    scheduled_arrival : TIMESTAMP
+    actual_departure : TIMESTAMP
+    actual_arrival : TIMESTAMP
+    status : VARCHAR(20)
+    base_price : DECIMAL(10,2)
+    business_price : DECIMAL(10,2)
+    available_economy : INTEGER
+    available_business : INTEGER
+    gate : VARCHAR(5)
+    created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+}
+
+TABLE(bookings) {
+    PK(booking_id) : SERIAL
+    --
+    booking_ref : CHAR(6) <<UNIQUE>>
+    FK(passenger_id) : INTEGER
+    contact_email : VARCHAR(100)
+    contact_phone : VARCHAR(20)
+    booking_date : TIMESTAMP
+    total_amount : DECIMAL(10,2)
+    payment_status : VARCHAR(20)
+    status : VARCHAR(20)
+    created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+}
+
+TABLE(tickets) {
+    PK(ticket_id) : SERIAL
+    --
+    ticket_number : VARCHAR(20) <<UNIQUE>>
+    FK(booking_id) : INTEGER
+    FK(flight_id) : INTEGER
+    FK(passenger_id) : INTEGER
+    seat_number : VARCHAR(4)
+    class : VARCHAR(20)
+    price : DECIMAL(10,2)
+    baggage_weight : INTEGER
+    is_checked_in : BOOLEAN
+    boarding_pass_issued : BOOLEAN
+    created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+}
+
+' ==========================================
+' Связующие таблицы (N:M)
+' ==========================================
+
+TABLE(flight_crew) {
+    PK(flight_crew_id) : SERIAL
+    --
+    FK(flight_id) : INTEGER
+    FK(employee_id) : INTEGER
+    role : VARCHAR(30)
+    is_captain : BOOLEAN
+    created_at : TIMESTAMP
+}
+
+TABLE(ticket_services) {
+    PK(ticket_service_id) : SERIAL
+    --
+    FK(ticket_id) : INTEGER
+    FK(service_id) : INTEGER
+    quantity : INTEGER
+    price : DECIMAL(10,2)
+    created_at : TIMESTAMP
+}
+
+' ==========================================
+' Служебные таблицы
+' ==========================================
+
+TABLE(audit_log) {
+    PK(log_id) : SERIAL
+    --
+    table_name : VARCHAR(50)
+    operation : VARCHAR(10)
+    record_id : INTEGER
+    old_data : JSONB
+    new_data : JSONB
+    changed_by : VARCHAR(50)
+    changed_at : TIMESTAMP
+    client_ip : INET
+}
+
+TABLE(load_errors) {
+    PK(error_id) : SERIAL
+    --
+    batch_id : UUID
+    source_table : VARCHAR(50)
+    row_number : INTEGER
+    error_code : VARCHAR(20)
+    error_message : TEXT
+    error_data : JSONB
+    created_at : TIMESTAMP
+}
+
+' ==========================================
+' Связи
+' ==========================================
+
+' Flights -> Airports (departure)
+flights }o--|| airports : "departure_airport_id"
+
+' Flights -> Airports (arrival)
+flights }o--|| airports : "arrival_airport_id"
+
+' Flights -> Aircrafts
+flights }o--|| aircrafts : "aircraft_id"
+
+' Bookings -> Passengers
+bookings }o--|| passengers : "passenger_id"
+
+' Tickets -> Bookings
+tickets }o--|| bookings : "booking_id"
+
+' Tickets -> Flights
+tickets }o--|| flights : "flight_id"
+
+' Tickets -> Passengers
+tickets }o--|| passengers : "passenger_id"
+
+' Flight_crew -> Flights
+flight_crew }o--|| flights : "flight_id"
+
+' Flight_crew -> Employees
+flight_crew }o--|| employees : "employee_id"
+
+' Ticket_services -> Tickets
+ticket_services }o--|| tickets : "ticket_id"
+
+' Ticket_services -> Services
+ticket_services }o--|| services : "service_id"
+
+@enduml

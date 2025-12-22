@@ -158,3 +158,17 @@ class Ticket(Base):
     
     booking = relationship("Booking", back_populates="tickets")
     flight = relationship("Flight", back_populates="tickets")
+
+
+class AuditLog(Base):
+    __tablename__ = "audit_log"
+    
+    log_id = Column(Integer, primary_key=True, index=True)
+    table_name = Column(String(50), nullable=False)
+    operation = Column(String(10), nullable=False)
+    record_id = Column(Integer)
+    old_data = Column(Text)  # JSONB в PostgreSQL
+    new_data = Column(Text)  # JSONB в PostgreSQL
+    changed_by = Column(String(50))
+    changed_at = Column(DateTime, nullable=False, server_default=func.now())
+    client_ip = Column(String(45))

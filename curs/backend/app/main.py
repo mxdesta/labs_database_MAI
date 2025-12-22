@@ -278,3 +278,27 @@ def top_passengers_report(limit: int = Query(10, ge=1, le=100), db: Session = De
 def health_check():
     """Проверка работоспособности API"""
     return {"status": "ok", "version": settings.API_VERSION}
+
+
+# ============================================
+# Audit Log Endpoints
+# ============================================
+@app.get("/api/audit-log", response_model=List[schemas.AuditLogResponse], tags=["Audit Log"])
+def list_audit_logs(
+    skip: int = 0,
+    limit: int = Query(100, le=500),
+    table_name: Optional[str] = Query(None, description="Фильтр по таблице (airports, passengers, flights, bookings)"),
+    operation: Optional[str] = Query(None, description="Фильтр по операции (INSERT, UPDATE, DELETE)"),
+    db: Session = Depends(get_db)
+):
+    """Получить журнал аудита изменений"""
+    return crud.get_audit_logs(db, skip=skip, limit=limit, table_name=table_name, operation=operation)
+
+
+@app.get("/api/audit-log/{log_id}", response_model=schemas.AuditLogResponse, tags=["Audit Log"])
+def get_audit_log(log_id: int, db: Session = Depends(get_db)):
+    """Получить запись аудита по ID"""
+    log = crud.get_audit_log(db, log_id)
+    if not log:
+        raise HTTPException(status_code=404, detail="Запись аудита не найдена")
+    return log

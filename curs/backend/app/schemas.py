@@ -227,3 +227,21 @@ class RouteRevenueItem(BaseModel):
     tickets_sold: int
     total_revenue: Decimal
     avg_ticket_price: Optional[Decimal]
+
+
+# ============================================
+# Audit Log Schemas
+# ============================================
+class AuditLogResponse(BaseModel):
+    log_id: int
+    table_name: str
+    operation: str
+    record_id: Optional[int]
+    old_data: Optional[str]
+    new_data: Optional[str]
+    changed_by: Optional[str]
+    changed_at: datetime
+    client_ip: Optional[str]
+    
+    class Config:
+        from_attributes = True

@@ -340,3 +340,21 @@ def get_top_passengers(db: Session, limit: int = 10):
         {"lim": limit}
     )
     return result.fetchall()
+
+
+# ============================================
+# Audit Log
+# ============================================
+def get_audit_logs(db: Session, skip: int = 0, limit: int = 100, table_name: str = None, operation: str = None) -> List[models.AuditLog]:
+    """Получить записи журнала аудита с фильтрацией"""
+    query = db.query(models.AuditLog)
+    if table_name:
+        query = query.filter(models.AuditLog.table_name == table_name)
+    if operation:
+        query = query.filter(models.AuditLog.operation == operation)
+    return query.order_by(models.AuditLog.changed_at.desc()).offset(skip).limit(limit).all()
+
+
+def get_audit_log(db: Session, log_id: int) -> Optional[models.AuditLog]:
+    """Получить запись аудита по ID"""
+    return db.query(models.AuditLog).filter(models.AuditLog.log_id == log_id).first()
